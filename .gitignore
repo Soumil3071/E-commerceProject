@@ -1,0 +1,15 @@
+# Backend
+backend/target/
+backend/data/
+backend/run.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/vite.log
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
