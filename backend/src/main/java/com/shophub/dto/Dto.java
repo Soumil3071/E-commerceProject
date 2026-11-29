@@ -54,7 +54,7 @@ public final class Dto {
             @NotNull @DecimalMin(value = "0.01") @Digits(integer = 9, fraction = 2) BigDecimal price,
             @DecimalMin("0") @DecimalMax("90") Double discountPercentage,
             @NotNull @Min(0) @Max(100000) Integer stock,
-            @NotEmpty(message = "add at least one image URL") @Size(max = 8)
+            @NotEmpty(message = "must include at least one image URL") @Size(max = 8)
             List<@NotBlank @Size(max = 1000) String> images) {}
 
     public record CategoryDto(String name, long count, String image) {}

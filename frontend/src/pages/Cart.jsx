@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { EmptyState, QtyStepper } from '../components/ui'
+import { EmptyState, QtyStepper, Spinner } from '../components/ui'
 import { useShop } from '../context/ShopContext'
 import { formatPrice, FREE_SHIPPING_THRESHOLD } from '../format'
 
@@ -25,9 +25,10 @@ export function OrderSummary({ cart, children }) {
 }
 
 export default function Cart() {
-  const { cart, updateQuantity, removeFromCart } = useShop()
+  const { cart, cartReady, updateQuantity, removeFromCart } = useShop()
   const navigate = useNavigate()
 
+  if (!cartReady) return <Spinner />
   if (cart.items.length === 0) {
     return (
       <div className="container">

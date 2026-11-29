@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { api } from '../api'
+import { Spinner } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useShop } from '../context/ShopContext'
 import { useToast } from '../context/ToastContext'
@@ -9,7 +10,7 @@ import { OrderSummary } from './Cart'
 
 export default function Checkout() {
   const { user } = useAuth()
-  const { cart, refreshCart } = useShop()
+  const { cart, cartReady, refreshCart } = useShop()
   const toast = useToast()
   const navigate = useNavigate()
   const [form, setForm] = useState({
@@ -24,6 +25,7 @@ export default function Checkout() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  if (!cartReady) return <Spinner />
   if (cart.items.length === 0 && !busy) return <Navigate to="/cart" replace />
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))

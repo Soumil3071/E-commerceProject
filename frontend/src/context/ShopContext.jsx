@@ -14,15 +14,20 @@ export function ShopProvider({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [cart, setCart] = useState(EMPTY_CART)
+  // Id of the user whose cart is loaded. Tying readiness to the user (not a boolean) means the first
+  // render after sign-in / session restore is already "not ready", so pages never mistake "not loaded" for "empty".
+  const [cartOwner, setCartOwner] = useState(null)
+  const cartReady = !user || cartOwner === user.id
   const [wishlist, setWishlist] = useState([])
 
   useEffect(() => {
     if (!user) {
       setCart(EMPTY_CART)
       setWishlist([])
+      setCartOwner(null)
       return
     }
-    api('/cart').then(setCart).catch(() => {})
+    api('/cart').then(setCart).catch(() => {}).finally(() => setCartOwner(user.id))
     api('/wishlist').then(setWishlist).catch(() => {})
   }, [user])
 
@@ -76,7 +81,7 @@ export function ShopProvider({ children }) {
 
   return (
     <ShopContext.Provider
-      value={{ cart, wishlist, addToCart, updateQuantity, removeFromCart, refreshCart, isWishlisted, toggleWishlist }}
+      value={{ cart, cartReady, wishlist, addToCart, updateQuantity, removeFromCart, refreshCart, isWishlisted, toggleWishlist }}
     >
       {children}
     </ShopContext.Provider>
