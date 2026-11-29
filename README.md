@@ -19,6 +19,12 @@ The catalog is seeded with 194 real products (24 categories) and their photos fr
   - Demo fulfilment: orders move to *Shipped* after 2 minutes and *Delivered* after 5 minutes (`app.orders.simulate-fulfilment`)
 - **My account**: profile and default address, change password, wishlist, **my listings**
 - **Sell**: create, edit and delete your own listings using image URLs (with a live preview)
+- **Admin portal** (`/admin`, admins only):
+  - Dashboard: user, product and order counts, revenue, orders by status, recent orders
+  - Orders: every customer's orders, status filter, *Mark shipped* / *Mark delivered* / *Cancel* (stock goes back)
+  - Products: search all listings and remove any of them (soft delete)
+  - Users: list users with their order counts, block / unblock (blocking signs the user out at once)
+  - The ADMIN role is checked on the server for every `/api/admin/**` call, so hiding the pages is not the only protection
 
 ## Prerequisites
 
@@ -48,6 +54,8 @@ npm run dev
 Vite forwards `/api` requests to the backend. The port is fixed at 3000 (`strictPort`), so the app never silently moves to another port. That matters if you run other Vite projects, which default to 5173.
 
 **Demo account:** `demo@shophub.com` / `demo123` (or sign up for a new account)
+
+**Admin account:** `admin@shophub.com` / `admin123`. Open the avatar menu → **Admin portal**.
 
 ## Project structure
 
@@ -93,5 +101,11 @@ frontend/                     React app
 | POST | `/api/orders` | ✓ | Check out the cart |
 | GET | `/api/orders`, `/api/orders/{id}` | ✓ | Order history / details |
 | POST | `/api/orders/{id}/cancel` | ✓ | Cancel an order that hasn't shipped |
+| GET | `/api/admin/stats` | Admin | Dashboard numbers |
+| GET | `/api/admin/orders?status=` | Admin | All orders (optional status filter) |
+| PUT | `/api/admin/orders/{id}/status` | Admin | `{status}`: SHIPPED, DELIVERED or CANCELLED (forward steps only) |
+| DELETE | `/api/admin/products/{id}` | Admin | Remove any listing |
+| GET | `/api/admin/users` | Admin | All users |
+| PUT | `/api/admin/users/{id}/blocked` | Admin | `{blocked: true/false}` |
 
 Authenticated requests send `Authorization: Bearer <token>`. Errors return `{"message": "..."}` with the right HTTP status.

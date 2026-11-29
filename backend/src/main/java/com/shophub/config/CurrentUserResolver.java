@@ -34,6 +34,7 @@ public class CurrentUserResolver implements HandlerMethodArgumentResolver {
         }
         return tokens.findWithUserByToken(header.substring(7).trim())
                 .map(AuthToken::getUser)
+                .filter(user -> !user.isBlocked())
                 .orElseThrow(ApiException::unauthorized);
     }
 }

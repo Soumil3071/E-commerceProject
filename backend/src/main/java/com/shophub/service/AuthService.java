@@ -46,6 +46,9 @@ public class AuthService {
         User user = users.findByEmailIgnoreCase(req.email().trim())
                 .filter(u -> encoder.matches(req.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
+        if (user.isBlocked()) {
+            throw ApiException.forbidden("This account has been blocked. Please contact support.");
+        }
         return issueToken(user);
     }
 

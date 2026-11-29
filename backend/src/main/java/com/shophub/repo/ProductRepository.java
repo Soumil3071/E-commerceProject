@@ -21,4 +21,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     List<Product> findByActiveTrueOrderByRatingDesc(Pageable pageable);
 
     List<Product> findByActiveTrueOrderByDiscountPercentageDesc(Pageable pageable);
+
+    long countByActiveTrue();
 }
