@@ -61,6 +61,7 @@ export default function Navbar() {
                     <strong>{user.name}</strong>
                     <small>{user.email}</small>
                   </div>
+                  {user.role === 'ADMIN' && <Link to="/admin">🛠️ Admin portal</Link>}
                   <Link to="/account">My account</Link>
                   <Link to="/orders">My orders</Link>
                   <Link to="/wishlist">Wishlist</Link>

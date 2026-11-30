@@ -2,6 +2,7 @@ package com.shophub.config;
 
 import com.shophub.model.Product;
 import com.shophub.model.Review;
+import com.shophub.model.Role;
 import com.shophub.model.User;
 import com.shophub.repo.ProductRepository;
 import com.shophub.repo.ReviewRepository;
@@ -64,6 +65,16 @@ public class DataSeeder implements ApplicationRunner {
             demo.setZip("560001");
             users.save(demo);
             log.info("Created demo account demo@shophub.com / demo123");
+        }
+
+        if (!users.existsByEmailIgnoreCase("admin@shophub.com")) {
+            User admin = new User();
+            admin.setName("ShopHub Admin");
+            admin.setEmail("admin@shophub.com");
+            admin.setPasswordHash(encoder.encode("admin123"));
+            admin.setRole(Role.ADMIN);
+            users.save(admin);
+            log.info("Created admin account admin@shophub.com / admin123");
         }
 
         if (products.count() > 0) return;

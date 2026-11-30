@@ -1,8 +1,9 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
-import { EmptyState, ProtectedRoute } from './components/ui'
+import { AdminRoute, EmptyState, ProtectedRoute } from './components/ui'
 import { MyListings, Profile, Security, Wishlist } from './pages/Account'
+import { AdminDashboard, AdminOrders, AdminProducts, AdminUsers } from './pages/Admin'
 import { Login, Signup } from './pages/Auth'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
@@ -13,6 +14,7 @@ import ProductDetail from './pages/ProductDetail'
 import Products from './pages/Products'
 
 const secure = (el) => <ProtectedRoute>{el}</ProtectedRoute>
+const adminOnly = (el) => <AdminRoute>{el}</AdminRoute>
 
 export default function App() {
   return (
@@ -35,6 +37,10 @@ export default function App() {
           <Route path="/account/listings" element={secure(<MyListings />)} />
           <Route path="/sell" element={secure(<ListingForm />)} />
           <Route path="/sell/:id" element={secure(<ListingForm />)} />
+          <Route path="/admin" element={adminOnly(<AdminDashboard />)} />
+          <Route path="/admin/orders" element={adminOnly(<AdminOrders />)} />
+          <Route path="/admin/products" element={adminOnly(<AdminProducts />)} />
+          <Route path="/admin/users" element={adminOnly(<AdminUsers />)} />
           <Route path="*" element={
             <div className="container">
               <EmptyState icon="🧭" title="Page not found" text="The page you’re looking for doesn’t exist."

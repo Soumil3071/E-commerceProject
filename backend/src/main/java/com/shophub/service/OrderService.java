@@ -78,10 +78,35 @@ public class OrderService {
             throw ApiException.badRequest("Only orders that haven't shipped yet can be cancelled");
         }
         order.setStatus(OrderStatus.CANCELLED);
+        restock(order);
+        return Mappers.toDto(order);
+    }
+
+    /**
+     * Admin status change for any order. Only forward steps are allowed:
+     * PLACED -> SHIPPED, SHIPPED -> DELIVERED, and PLACED -> CANCELLED (stock goes back).
+     */
+    @Transactional
+    public Order adminSetStatus(Long id, OrderStatus to) {
+        Order order = orders.findById(id).orElseThrow(() -> ApiException.notFound("Order"));
+        OrderStatus from = order.getStatus();
+        boolean allowed = switch (to) {
+            case SHIPPED, CANCELLED -> from == OrderStatus.PLACED;
+            case DELIVERED -> from == OrderStatus.SHIPPED;
+            case PLACED -> false;
+        };
+        if (!allowed) {
+            throw ApiException.badRequest("Can't change an order from " + from + " to " + to);
+        }
+        order.setStatus(to);
+        if (to == OrderStatus.CANCELLED) restock(order);
+        return order;
+    }
+
+    private void restock(Order order) {
         for (OrderItem item : order.getItems()) {
             products.findById(item.getProductId()).ifPresent(p -> p.setStock(p.getStock() + item.getQuantity()));
         }
-        return Mappers.toDto(order);
     }
 
     private Order find(User user, Long id) {

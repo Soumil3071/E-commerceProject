@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /** Request and response shapes for the REST API. Entities are never serialized directly. */
 public final class Dto {
@@ -21,7 +22,7 @@ public final class Dto {
     public record AuthResponse(String token, UserDto user) {}
 
     public record UserDto(Long id, String name, String email, String phone, String address,
-                          String city, String state, String zip, Instant createdAt) {}
+                          String city, String state, String zip, Instant createdAt, String role) {}
 
     public record UpdateProfileRequest(
             @NotBlank @Size(max = 80) String name,
@@ -100,6 +101,22 @@ public final class Dto {
                            BigDecimal subtotal, BigDecimal shippingFee, BigDecimal total, String paymentMethod,
                            String shipName, String shipPhone, String shipAddress, String shipCity,
                            String shipState, String shipZip) {}
+
+    // ---------- Admin ----------
+
+    public record AdminOrderDto(OrderDto order, Long customerId, String customerName, String customerEmail) {}
+
+    public record AdminUserDto(Long id, String name, String email, String role, boolean blocked,
+                               long orderCount, Instant createdAt) {}
+
+    public record AdminStats(long users, long products, long orders, BigDecimal revenue,
+                             Map<String, Long> ordersByStatus, List<AdminOrderDto> recentOrders) {}
+
+    public record OrderStatusRequest(
+            @NotBlank @Pattern(regexp = "SHIPPED|DELIVERED|CANCELLED", message = "must be SHIPPED, DELIVERED or CANCELLED")
+            String status) {}
+
+    public record BlockRequest(@NotNull Boolean blocked) {}
 
     // ---------- Errors ----------
 

@@ -75,6 +75,26 @@ export function ProtectedRoute({ children }) {
   return children
 }
 
+/**
+ * Like ProtectedRoute, but the user must also be an admin.
+ * This only hides the pages. The real check is on the server (AdminController.requireAdmin).
+ */
+export function AdminRoute({ children }) {
+  const { user, loading } = useAuth()
+  const location = useLocation()
+  if (loading) return <Spinner />
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (user.role !== 'ADMIN') {
+    return (
+      <div className="container">
+        <EmptyState icon="🔒" title="Admins only" text="Your account doesn’t have access to the admin portal."
+          action={<Link to="/" className="btn btn-primary">Go home</Link>} />
+      </div>
+    )
+  }
+  return children
+}
+
 export function AccountLayout({ title, actions, children }) {
   const { user } = useAuth()
   const links = [

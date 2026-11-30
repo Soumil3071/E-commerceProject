@@ -28,6 +28,13 @@ public class User {
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
+    // Wrapper types (nullable columns) so ddl-auto=update can add them to an existing database.
+    // Rows made before roles existed have null here, and the getters treat null as USER / not blocked.
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.USER;
+
+    private Boolean blocked = false;
+
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
@@ -46,4 +53,9 @@ public class User {
     public String getZip() { return zip; }
     public void setZip(String zip) { this.zip = zip; }
     public Instant getCreatedAt() { return createdAt; }
+    public Role getRole() { return role == null ? Role.USER : role; }
+    public void setRole(Role role) { this.role = role; }
+    public boolean isAdmin() { return getRole() == Role.ADMIN; }
+    public boolean isBlocked() { return Boolean.TRUE.equals(blocked); }
+    public void setBlocked(boolean blocked) { this.blocked = blocked; }
 }

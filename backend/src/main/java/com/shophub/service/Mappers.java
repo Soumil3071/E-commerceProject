@@ -26,7 +26,12 @@ public final class Mappers {
 
     public static UserDto toDto(User u) {
         return new UserDto(u.getId(), u.getName(), u.getEmail(), u.getPhone(), u.getAddress(),
-                u.getCity(), u.getState(), u.getZip(), u.getCreatedAt());
+                u.getCity(), u.getState(), u.getZip(), u.getCreatedAt(), u.getRole().name());
+    }
+
+    public static AdminOrderDto toAdminDto(Order o) {
+        User u = o.getUser();
+        return new AdminOrderDto(toDto(o), u.getId(), u.getName(), u.getEmail());
     }
 
     public static ProductSummary toSummary(Product p) {
